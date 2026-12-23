@@ -1,5 +1,7 @@
 # Platformus
 
+[![Platformus](https://cupid.hackclub.com/api/games/n5dwf35s09/thumbnail.png?v=67157dc7f8ae)](https://cupid.hackclub.com/play/n5dwf35s09)
+
 Platformer with some extras
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/n5dwf35s09)**

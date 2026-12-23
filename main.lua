@@ -1,7 +1,9 @@
+local winn = false -- if wonn or not
+local font 
 local cupid = require("cupid") -- cupid library
 local WIDTH, HEIGHT = 800, 600 -- hight and width of window
 local ground = {
-  {x = 0,y = 560, w = WIDTH, h = 40}
+  {x = 0,y = 560, w = WIDTH, h = 40},
 } --ground box
 local animation = {} -- png for player animation
 local frametime = 0 -- counter vor frames of animation 
@@ -18,51 +20,91 @@ function love.load()
   end -- preload animation
   notanimation = love.graphics.newImage("sprites/player1.png") -- preload player
   frametime = 0
-figur = {x = 400, y = 300, w = notanimation:getWidth(), h = notanimation:getHeight(), vy = 0}
+  figur = {x = 400, y = 300, w = notanimation:getWidth(), h = notanimation:getHeight(), vy = 0}
+  local px, py = 330, HEIGHT - 40
+  for i = 1, 20 do
+    local step = love.math.random(80, 125)
+    if love.math.random(2) == 1 then step = -step end
+    if px + step < 0 or px + step > WIDTH - 100 then step = -step end
+    px = px + step
+    py = py - love.math.random(70, 100)
+    table.insert(ground, {x = px, y = py, w = 100, h = 20})
+  end
+  font = love.graphics.newFont(48)
 end
 
 function love.update(dt)
   -- Runs every frame. dt is the time since the last frame, in seconds.
   cupid.update(dt)
-  if love.keyboard.isDown("e") or frametime > 0 then
-    frametime = frametime + dt
-    speed = 0
-    player  = 1
-    picture = math.floor(frametime / 0.1) + 1
-        if picture > #animation then
-        frametime = 0
-        picture = 1
-        speed = 200
-        player = 0
+  if winn then return end
+
+    time = time + dt
+
+    figur.vy = figur.vy  + 900 * dt
+  
+    local dx = cupid.input.axis("left", "right") * speed * dt
+    local solids = {}
+    for _, g in ipairs(ground) do
+      if figur.vy >= 0 and figur.y + figur.h <= g.y then
+        table.insert(solids, g)
       end
     end
-  time = time + dt
+    local hit = cupid.move(figur, dx, figur.vy * dt, solids)
+    for _, s in ipairs(hit.solids) do
+      if s == ground[#ground] then
+        winn = true
+      end
+    end 
+    if frametime > 0 or (figur.vy > 600 and hit.down)then
+      frametime = frametime + dt
+      speed = 0
+      player  = 1
+      picture = math.floor(frametime / 0.1) + 1
+        if picture > #animation then
+          frametime = 0
+          picture = 1
+          speed = 200
+          player = 0
+        end
+    end
+    if hit.down or hit.up then 
+      figur.vy = 0
+    end 
 
-  figur.vy = figur.vy  + 900 * dt
-  
-  local dx = cupid.input.axis("left", "right") * speed * dt
-  local hit = cupid.move(figur, dx, figur.vy * dt, ground)
-  if hit.down or hit.up then 
-    figur.vy = 0
-  end 
-
-  if hit.down and cupid.input.pressed("jump", "up") then 
-    figur.vy = -450
-  end
+    if hit.down and player == 0 and cupid.input.pressed("jump", "up") then 
+      figur.vy = -450
+    end
 end
 
 function love.draw()
   -- Runs every frame after update. Draw everything here.
   love.graphics.clear(0.55, 0.5, 0.7)
-  love.graphics.setColor( 0.25, 0.2, 0.35)
-  for _, ground in ipairs(ground) do
-    love.graphics.rectangle("fill", ground.x, ground.y, ground.w, ground.h)
+  love.graphics.push()
+  love.graphics.translate(0, math.max(0, HEIGHT / 2 - figur.y))
+  for i, g in ipairs(ground) do
+    if i == #ground then
+        love.graphics.setColor(1, 0.8, 0)
+    else love.graphics.setColor(0.25, 0.2, 0.35)
+    end 
+    love.graphics.rectangle("fill", g.x, g.y, g.w, g.h)
   end
+  
   love.graphics.setColor(1, 1, 1)
   if player == 1 then
     love.graphics.draw(animation[picture], figur.x, figur.y)
   else love.graphics.draw(notanimation, figur.x, figur.y)
   end
-  love.graphics.print(speed)
+  love.graphics.pop()
+  if winn then 
+    love.graphics.setFont(font)
+    love.graphics.printf("You won!\nR = again", 0, 200, WIDTH, "center")
+  end
+end
+
+function love.keypressed(key)
+  if key == "r" then
+    figur.x, figur.y, figur.vy = 400, 300, 0
+    winn = false
+  end
 end
 
