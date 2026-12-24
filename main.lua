@@ -15,7 +15,6 @@ local function createPlatforms()
   ground = {
   {x = 0,y = 560, w = WIDTH, h = 40},
   }
-
   local px, py = 330, HEIGHT - 40
   for i = 1, 20 do
     local step = love.math.random(80, 125)
@@ -30,10 +29,10 @@ local function restart()
   createPlatforms()
   time = 0
   camera = 0
-  frametime = 0
   player = 0
   speed = 200
-  figur.x, figur.y, figur.vy = 400, 525, 0
+  figur.x, figur.y, figur.vy = 400, 560 - figur.h, 0
+  frametime = 0.001
   winn = false
 end
 function love.load()
@@ -43,9 +42,8 @@ function love.load()
       table.insert(animation, love.graphics.newImage("sprites/player" .. i .. ".png"))
   end -- preload animation
   notanimation = love.graphics.newImage("sprites/player1.png") -- preload player
-  frametime = 0
-  figur = {x = 400, y = 525, w = notanimation:getWidth(), h = notanimation:getHeight(), vy = 0}
-  createPlatforms()
+  figur = {x = 400, y = 560, w = notanimation:getWidth(), h = notanimation:getHeight(), vy = 0}
+  restart()
   font = love.graphics.newFont(48)
   smallfont = love.graphics.newFont(24)
 
@@ -96,8 +94,6 @@ function love.update(dt)
 
     if figur.y > HEIGHT - camera then 
     restart()
-    figur.y = 560 - figur.h
-    frametime = 0.001
     end 
 end
 
