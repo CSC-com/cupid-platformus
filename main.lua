@@ -33,7 +33,7 @@ local function restart()
   frametime = 0
   player = 0
   speed = 200
-  figur.x, figur.y, figur.vy = 400, 300, 0
+  figur.x, figur.y, figur.vy = 400, 525, 0
   winn = false
 end
 function love.load()
@@ -67,7 +67,7 @@ function love.update(dt)
         table.insert(solids, g)
       end
     end
-    local hit = cupid.move(figur, dx, figur.vy * dt, solids)
+    local hit = cupid.move(figur, dx, figur.vy * dt, ground)
     for _, s in ipairs(hit.solids) do
       if s == ground[#ground] then
         winn = true

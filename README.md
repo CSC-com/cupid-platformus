@@ -1,6 +1,6 @@
 # Platformus
 
-[![Platformus](https://cupid.hackclub.com/api/games/n5dwf35s09/thumbnail.png?v=67157dc7f8ae)](https://cupid.hackclub.com/play/n5dwf35s09)
+[![Platformus](https://cupid.hackclub.com/api/games/n5dwf35s09/thumbnail.png?v=c54b6991dd0e)](https://cupid.hackclub.com/play/n5dwf35s09)
 
 Be the first at the Top and don't fall
 
